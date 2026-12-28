@@ -83,10 +83,8 @@ services:
 
   n8n:
     container_name: assop2b-__ENV__-n8n
-    image: docker.n8n.io/n8nio/n8n
+    image: docker.n8n.io/n8nio/n8n:2.50.19
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       DB_TYPE: postgresdb
       DB_POSTGRESDB_HOST: postgres
@@ -94,6 +92,7 @@ services:
       DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME}
       DB_POSTGRESDB_USER: ${N8N_DB_USER}
       DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
       N8N_HOST: ${DOMAIN_N8N}
       N8N_PROTOCOL: https
       N8N_PORT: "5678"
