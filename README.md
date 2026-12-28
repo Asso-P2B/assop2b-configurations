@@ -328,10 +328,10 @@ Origine ammessa: `200` con `access-control-allow-origin` uguale all'origine. Ori
 |----------|-----------|
 | `be-admin` | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_SERVICE_NAME`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE` |
 | `be-admin-worker` | stesse `OTEL_*` / `TEMPORAL_*` + `DB_MIGRATE_ON_START=false` (worker Temporal promemoria) |
-| `n8n` | `DB_TYPE`, `DB_POSTGRESDB_*` (da `N8N_DB_*`), `N8N_HOST` / `WEBHOOK_URL` (da `DOMAIN_N8N`), costanti (`N8N_PROTOCOL`, `N8N_PORT`, …) |
+| `n8n` | `DB_TYPE`, `DB_POSTGRESDB_*` (da `N8N_DB_*`), `N8N_ENCRYPTION_KEY`, `N8N_HOST` / `WEBHOOK_URL` (da `DOMAIN_N8N`), costanti (`N8N_PROTOCOL`, `N8N_PORT`, …) |
 | `website` | `NUXT_CMS_API_KEY` da `${WEBSITE_CMS_API_KEY}`; `NUXT_SESSION_SECRET` da `${WEBSITE_SESSION_SECRET}`; build arg `NUXT_PUBLIC_FEATURE_FLAGS` da `${WEBSITE_FEATURE_FLAGS:-{}}` |
 
-`be-admin` e `n8n` caricano comunque `{env}/.env` via `env_file` per secret e domini.
+`be-admin` e `be-admin-worker` caricano comunque `{env}/.env` via `env_file` per secret e domini. `n8n` no: riceve solo le variabili elencate nel suo `environment`, senza i secret del gestionale.
 
 Esempio per l'environment `dev`:
 
@@ -553,10 +553,20 @@ docker compose up -d
 docker compose build website && docker compose up -d website
 docker compose build fe-admin && docker compose up -d fe-admin
 docker compose build be-admin && docker compose up -d be-admin
-docker compose pull n8n && docker compose up -d n8n
+docker compose pull n8n && docker compose up -d n8n   # versione fissa: vedi "Versione di n8n"
 docker compose logs -f be-admin
 docker compose logs -f n8n
 ```
+
+### Versione di n8n
+
+La versione è fissata nel tag dell'immagine in `docker-compose-model.yml`. Senza tag si finirebbe su `latest`, che dal 01/12/2026 è la v3. Per aggiornare:
+
+1. Leggere le note di rilascio di n8n tra la versione attuale e quella nuova.
+2. Salvare il database, a n8n fermo: `docker exec assop2b-postgres pg_dump -U postgres -Fc n8n_{env} > n8n_{env}.dump`. Per tornare indietro serve questa copia: rimettere il tag vecchio non annulla le migrazioni.
+3. Cambiare il tag nel modello e in `{env}/docker-compose.yml`, un environment alla volta, poi `docker compose pull n8n && docker compose up -d n8n`.
+
+Su un environment nuovo, creare subito l'account proprietario di n8n: finché non esiste, può crearlo chiunque raggiunga `DOMAIN_N8N`.
 
 ### Verifica database
 
